@@ -7,10 +7,17 @@ from datetime import datetime
 
 app = FastAPI(title="MindGraph API", version="1.0.0")
 
+@app.middleware("http")
+async def mark_demo(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Vitharn-Demo"] = "synthetic"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4173", "http://localhost:4173"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -38,7 +45,7 @@ class Insight(BaseModel):
 
 @app.get("/")
 async def root():
-    return {"message": "MindGraph API - Mental Health Progress Mapper", "version": "1.0.0"}
+    return {"message": "MindGraph API - Mental Health Progress Mapper (synthetic demo)", "version": "1.0.0"}
 
 @app.get("/health")
 async def health():
@@ -74,8 +81,10 @@ async def get_milestones():
 
 @app.post("/api/milestones/{milestone_id}/complete")
 async def complete_milestone(milestone_id: int):
+    if not any(m["id"] == milestone_id for m in await get_milestones()):
+        raise HTTPException(status_code=404, detail="Sample milestone not found")
     return {
-        "message": "Milestone completed",
+        "message": "Demo milestone acknowledgement; not persisted",
         "milestone_id": milestone_id,
         "completed_at": datetime.now().isoformat()
     }
@@ -118,8 +127,11 @@ async def get_analytics():
 
 @app.post("/api/metrics/{metric_id}/log")
 async def log_metric_value(metric_id: int, value: float):
+    await get_metric(metric_id)
+    if not 0 <= value <= 100:
+        raise HTTPException(status_code=422, detail="Sample metric must be 0–100")
     return {
-        "message": "Metric value logged",
+        "message": "Demo metric acknowledgement; not persisted",
         "metric_id": metric_id,
         "value": value,
         "logged_at": datetime.now().isoformat()
@@ -127,4 +139,4 @@ async def log_metric_value(metric_id: int, value: float):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)

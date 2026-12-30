@@ -21,7 +21,7 @@ function App() {
       setMetrics(prev => prev.map(metric => ({
         ...metric,
         value: Math.max(0, Math.min(100, metric.value + (Math.random() - 0.5) * 3)),
-        history: [...metric.history.slice(-4), Math.max(0, Math.min(100, metric.value + (Math.random() - 0.5) * 3))]
+        history: [...metric.history.slice(-4), metric.value]
       })))
     }, 3000)
     return () => clearInterval(interval)
@@ -42,6 +42,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900/20 to-slate-900 p-8">
+      <div className="demo-notice" role="status" aria-live="polite"><strong>Local demo · synthetic data.</strong> Synthetic wellness scores; not personal tracking, diagnosis, or clinical advice.</div>
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}

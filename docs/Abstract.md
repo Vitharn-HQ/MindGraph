@@ -1,3 +1,5 @@
+> **Audit note:** This is a concept/prototype description; the current implementation uses synthetic/local demonstration data. Synthetic wellness scores; not personal tracking, diagnosis, or clinical advice. See [LABS_AUDIT.md](LABS_AUDIT.md) for verified scope.
+
 # MindGraph - Interactive Mental Health Progress Mapper
 
 ## Overview
